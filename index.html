@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -366,7 +366,6 @@ function onModel(g){
   const smooth=o.material.name.endsWith('s');m.flatShading=!smooth;m.side=THREE.DoubleSide;o.material=m;
   o.userData.base=m.color.clone();
   if(smooth)o.geometry=toCreasedNormals(o.geometry,0.7);else o.geometry.computeVertexNormals();
-  if(!smooth&&o.geometry.index&&o.geometry.index.count<30000){const e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,28),edgeMat);o.add(e);o.userData.edge=e}
   meshes.push(o);if(!byGroup.has(grp))byGroup.set(grp,[]);byGroup.get(grp).push(o)});
  scene.add(g.scene);
  shadowPlane=new THREE.Mesh(new THREE.PlaneGeometry(40,24),new THREE.ShadowMaterial({opacity:0.22}));shadowPlane.rotation.x=-Math.PI/2;shadowPlane.position.set(6.7,0.035,-4.2);shadowPlane.receiveShadow=true;scene.add(shadowPlane);
