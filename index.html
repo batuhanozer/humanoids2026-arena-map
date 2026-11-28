@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Humanoids 2026 Arena Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a team's field manual: plain, exact, calm
+   IDEA: a surveyor's site plan of the plywood testbed, walked one task at a time
+   PICTURE: the organisers' CAD arena as a lit architectural model on a survey grid; the chosen task glows in its section colour, route drawn on the floor
+   COLOUR and TYPE: oxford blue bar, white panels; blue / orange / magenta per section; Red Hat Display + Red Hat Text
+   LAYOUT: compact bar, picture first (phone: 58vh; desktop: left), stepper, section tabs, task chips, spec card */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef1f5,#0a0f1d);--panel:light-dark(#ffffff,#111a2d);--ink:light-dark(#0f172a,#e8ecf4);
+ --muted:light-dark(#5b6880,#97a3bb);--line:light-dark(#e3e7ee,#223050);--soft:light-dark(#f4f6f9,#0d1527);--band:#0b1f4b;
+ --acc:#0b1f4b;--acc-ink:light-dark(var(--acc),color-mix(in srgb,var(--acc) 55%,#fff));
+ --glass:light-dark(#ffffffd9,#0f1729d9);--shadow:0 1px 2px #0f172a14,0 6px 18px #0f172a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+svg{display:block}
+header{background:var(--band);color:#fff;height:56px;padding:0 max(3vw,14px);display:flex;align-items:center;gap:12px}
+header .mark{width:30px;height:30px;flex:none}
+header h1{font-size:19px;letter-spacing:.2px}
+header p{margin:0;color:#b8c4e0;font-size:13px;line-height:1.2}
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+.stage{position:relative;height:58vh;min-height:330px;overflow:hidden;
+ background:radial-gradient(120% 90% at 50% 18%,light-dark(#ffffff,#1a2542) 0%,light-dark(#e6eaf1,#0c1324) 62%,light-dark(#d7dde8,#080d1a) 100%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,calc(-100% - 10px));pointer-events:auto;border:0;padding:0;background:none;cursor:pointer;
+ display:flex;align-items:center;gap:0;font:700 13px/1 "Red Hat Display",sans-serif;color:#fff}
+.pin b{display:grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:var(--acc);border:2px solid #fff;box-shadow:0 2px 6px #0f172a59}
+.pin span{display:none}
+.pin::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:10px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #0f172a26}
+.pin.on{z-index:3}
+.pin.on b{min-width:34px;height:34px;border-radius:17px;font-size:15px;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent),0 4px 12px #0f172a66}
+.pin.on span{display:block;margin-left:-6px;padding:0 12px 0 14px;height:28px;line-height:28px;border-radius:0 14px 14px 0;background:var(--glass);color:var(--ink);
+ font:600 13px/28px "Red Hat Text",sans-serif;box-shadow:0 2px 6px #0f172a33;white-space:nowrap;backdrop-filter:blur(6px)}
+.pin.on::after{left:17px}
+.pin.on{transform:translate(-17px,calc(-100% - 10px))}
+.pin.tag{cursor:default;pointer-events:none;font:600 12px/1 "Red Hat Text",sans-serif;color:var(--ink);background:var(--glass);height:24px;padding:0 9px 0 7px;
+ border-radius:12px;gap:6px;box-shadow:0 1px 4px #0f172a33;white-space:nowrap;backdrop-filter:blur(6px);transform:translate(-50%,calc(-100% - 6px))}
+.pin.tag::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--acc)}
+.pin.tag::after{height:6px;background:var(--acc);box-shadow:none}
+.tools{position:absolute;right:12px;top:12px;display:flex;padding:3px;gap:2px;border-radius:12px;background:var(--glass);box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.tools button{font:600 14px "Red Hat Text",sans-serif;min-height:40px;min-width:64px;padding:0 12px;border-radius:9px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.legend{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;pointer-events:none;font-size:13px;color:var(--ink)}
+.legend>span{display:flex;align-items:center;gap:6px;background:var(--glass);padding:4px 10px;border-radius:999px;box-shadow:0 1px 3px #0f172a26;backdrop-filter:blur(6px)}
+.legend i{display:block}
+.legend .lr{width:20px;height:5px;border-radius:3px;background:var(--acc);box-shadow:0 0 0 1.5px #fff}
+.legend .lt{width:12px;height:12px;border-radius:6px;border:2.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.legend .hint{color:var(--muted)}
+.status{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:var(--muted)}
+.panel{background:var(--panel);border-top:1px solid var(--line);padding:14px max(4vw,16px) 24px}
+.nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:12px}
+.nav button{display:flex;align-items:center;gap:6px;font:600 15px "Red Hat Text",sans-serif;min-height:48px;padding:0 16px;border-radius:12px;
+ border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 1px 2px #0f172a0f}
+.nav button:active{transform:translateY(1px)}
+.nav button#next{background:var(--acc);border-color:var(--acc);color:#fff}
+.nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.where{text-align:center;line-height:1.2}
+.where small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where strong{font:700 15px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.prog{display:flex;gap:3px;margin-top:6px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.prog i.d{background:color-mix(in srgb,var(--acc) 45%,var(--line))}.prog i.c{background:var(--acc)}
+.tabs{display:flex;gap:2px;background:var(--soft);padding:4px;border-radius:14px;border:1px solid var(--line)}
+.tabs button{flex:1 1 auto;min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 14px "Red Hat Text",sans-serif;cursor:pointer;padding:0 8px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--c);flex:none}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0f172a26}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 2px 6px;scroll-snap-type:x proximity;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;scroll-snap-align:start;min-height:44px;padding:0 14px 0 6px;border-radius:22px;border:1px solid var(--line);background:var(--panel);
+ color:var(--ink);font:500 14px "Red Hat Text",sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
+.chips b{font:700 13px "Red Hat Display",sans-serif;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc-ink);border-radius:15px;min-width:30px;height:30px;display:grid;place-items:center;padding:0 6px}
+.chips button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.chips button[aria-current=true] b{background:#fff;color:var(--acc)}
+.card{padding-top:14px}
+.card h2{font-size:28px;display:flex;gap:12px;align-items:center}
+.card h2 b{background:var(--acc);color:#fff;border-radius:12px;min-width:38px;height:38px;display:grid;place-items:center;font-size:18px;padding:0 8px;flex:none}
+.card .do{margin:10px 0 0;font-size:17px;max-width:62ch}
+.card h3{margin:18px 0 4px;font:600 13px "Red Hat Text",sans-serif;color:var(--muted)}
+.card dl{margin:0;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr)}
+.card dt,.card dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+.card dt{color:var(--muted);padding-right:14px;font-size:15px}
+.card dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+.note{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:12px;font-size:15px;
+ background:color-mix(in srgb,var(--acc) 9%,transparent);color:var(--ink)}
+.note svg{width:18px;height:18px;flex:none;margin-top:2px;fill:none;stroke:var(--acc-ink);stroke-width:2.2;stroke-linecap:round}
+footer{padding:16px max(4vw,16px) 28px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:var(--panel)}
+footer p{margin:4px 0;max-width:90ch}
+@media(min-width:900px){
+ .app{grid-template-columns:minmax(0,1fr) 420px;height:calc(100vh - 56px);min-height:560px}
+ .stage{height:100%}.panel{border-top:0;border-left:1px solid var(--line);overflow-y:auto;padding:18px 22px 24px}}
+@media(max-width:420px){.tabs button{font-size:13px;padding:0 5px;gap:5px}.tabs{gap:0}.nav button span{display:none}.nav button{padding:0 14px}.legend .hint{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+ <svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="8" fill="#ffffff1f"/><path d="M6 22h5v-4h4v-4h4v-4h5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="8" cy="9" r="2.6" fill="#ff8a3d"/></svg>
+ <div><h1>Arena map</h1><p>Humanoids 2026 · Loco-Manipulation Challenge</p></div>
+</header>
+<main class="app">
+ <section class="stage" id="stage" aria-label="3D view of the arena">
+  <div class="status" id="status">Loading model (3.5 MB)…</div>
+  <div class="pins" id="pins"></div>
+  <div class="tools">
+   <button id="b3d" aria-pressed="true">3D</button>
+   <button id="btop" aria-pressed="false">Top</button>
+  </div>
+  <div class="legend" id="legend"><span id="lg-route"><i class="lr"></i>route</span><span id="lg-target"><i class="lt"></i>target region</span><span class="hint" id="hint">Drag: rotate · two fingers: pan, zoom</span></div>
+ </section>
+ <aside class="panel">
+  <div class="nav">
+   <button id="prev" aria-label="Previous task"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Previous</span></button>
+   <div class="where" aria-live="polite"><small id="secname"></small><strong id="count"></strong><div class="prog" id="prog"></div></div>
+   <button id="next" aria-label="Next task"><span>Next</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="chips" id="chips" role="list"></div>
+  <article class="card" id="card" aria-live="polite"></article>
+ </aside>
+</main>
+<footer>
+ <p>Geometry and dimensions come from <code>CAD-Files/LocoManipulationTestbed.dae</code> in the <a href="https://github.com/peterso/ieee-humanoids-2026-loco-manipulation-challenge">official competition repository</a> (SketchUp, 22 October 2026). According to the organisers this is not the final version: the tasks will stay the same, but dimensions and layout may change.</p>
+ <p>Target regions, start/end circles, crates and routes are not in the model; they are placed approximately from the drawings in the rules document. Heights are measured from the floor at that spot. Unofficial reference, not affiliated with the organisers.</p>
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const P=(x,y,z)=>new THREE.Vector3(x,z,-y); // SketchUp (x, y, z-up) to three (y-up)
+const CRUSH=['SketchUp_Instance_147','SketchUp_Instance_140','SketchUp_Instance_146','group_202','SketchUp_Instance_141',
+ ...[148,149,150,151,152,153,154,155].map(i=>'SketchUp_Instance_'+i)];
+const G={
+ keypad:['group_179'], door:['group_46:Color_004','group_46:Color_000','group_46:Sophie_Shirt_Gray'],
+ bulbs:['group_167','group_168','group_177','group_190'], buttons:['group_118'], crusher:CRUSH,
+ lumber:['group_144'], ramps:['group_67','group_78','group_79','group_85'], wall:['group_166'], parts:['group_38','group_140'],
+ stairs:['group_103','group_158','group_161','group_97'], counter:['group_11'],
+ demo:['group_12','group_22','group_26','group_15','group_16','group_17','group_18','group_35','group_36',...[106,107,108,109,110,131,132,133,134,135,136,137,138,139].map(i=>'SketchUp_Instance_'+i)],
+ tote:['group_12','SketchUp_Instance_136','SketchUp_Instance_137'],
+ drawers:['group_22','SketchUp_Instance_134','SketchUp_Instance_135'],
+ drill:['group_26:Color_E01','group_26:Color_E02','group_26:material','group_26:Color_D23','group_26:Color_003_1','group_26:Color_007','group_18',...[106,107,108,109,110].map(i=>'SketchUp_Instance_'+i)]};
+const OBST=[...G.lumber,...G.ramps,...G.wall];
+// camera presets: target, direction from target to camera (SketchUp axes), radius to frame
+const CAM={
+ all:{t:[6.7,4.2,0.5],d:[0.55,-1,1.15],r:5.6}, start:{t:[11.4,4.2,0.4],d:[-0.5,-0.6,1],r:1.7},
+ keypad:{t:[9.77,5.05,1.2],d:[1,0.3,0.3],r:0.8}, door:{t:[9.75,4.2,1.1],d:[1,-0.45,0.45],r:1.45},
+ bulbs:{t:[9.42,3.5,0.75],d:[-1,0.4,0.35],r:0.95}, buttons:{t:[8.4,4.82,0.95],d:[-1,-0.4,0.3],r:0.95},
+ crusher:{t:[2.6,3.85,0.95],d:[1,0.25,0.35],r:0.95}, A:{t:[9.1,4.2,0.2],d:[-0.45,-0.1,1.4],r:1.45},
+ B:{t:[7.3,4.2,0.25],d:[-0.35,0.75,1],r:1.75}, C:{t:[4.85,4.4,0.3],d:[0.35,0.75,1],r:1.55},
+ D:{t:[2.6,4.6,0.7],d:[1,0.15,1.15],r:1.7}, crate:{t:[4.1,3.35,1.1],d:[0.3,1,0.85],r:1.25},
+ demo:{t:[4.9,3.2,1.2],d:[0.1,1,0.35],r:1.4}, tote:{t:[5.7,3.3,0.75],d:[0.2,1,0.55],r:1.0},
+ drawers:{t:[4.9,3.3,0.55],d:[0.15,1,0.5],r:0.85}, objects:{t:[4.9,3.3,0.85],d:[0.05,1,1.0],r:1.15}, drill:{t:[4.4,3.2,1.1],d:[0.2,1,0.4],r:1.15}, loop:{t:[6.7,4.2,0.5],d:[0.4,1,1.2],r:5.6}};
+const MK={S:[11.55,4.21],EM:[3.3,4.1],ED:[1.75,3.55],A1:[8.85,5.02],A2:[8.85,3.4],B1:[6.75,3.6],B2:[7.85,4.85],C:[3.95,4.97]};
+const ROUTE={
+ manip:[[11.55,4.21],[10.6,4.6],[10.2,5.0],[10.2,4.22],[9.7,4.22],[9.2,4.05],[9.0,3.6],[8.4,3.65],[8.0,4.1],[8.0,4.8],[7.4,4.82],[6.1,4.82],[5.1,4.4],[3.6,4.0],[2.85,3.8],[3.3,4.1]],
+ mob:[[11.55,4.21],[10.2,4.22],[9.7,4.22],[9.25,4.3],[8.85,5.02],[9.2,4.25],[8.85,3.4],[8.3,3.55],[6.75,3.6],[7.85,4.85],[6.1,4.85],[5.3,4.42],[4.5,4.42],[3.95,4.97],[2.5,4.97],[2.0,4.97],[1.75,3.55]],
+ loco:[[11.55,4.21],[10.6,4.6],[10.2,5.0],[10.2,4.22],[9.7,4.22],[9.25,4.3],[8.85,5.02],[9.2,4.25],[9.0,3.6],[8.3,3.55],[6.75,3.6],[7.85,4.85],[8.0,4.82],[7.4,4.85],[6.1,4.85],[5.1,4.4],[3.6,4.0],[2.85,3.8],[3.6,3.95],[4.15,3.85],[4.3,4.45],[3.95,4.97],[2.5,4.97],[2.0,4.97],[1.75,3.55]],
+ back:[[1.75,3.55],[2.0,4.97],[3.95,4.97],[4.5,4.42],[5.3,4.42],[6.1,4.85],[7.85,4.85],[6.75,3.6],[8.3,3.55],[8.85,3.4],[9.2,4.25],[9.7,4.22],[10.4,4.22],[11.55,4.21]]};
+const T=(o)=>o;
+const SEC={
+ genel:{name:'Overview',tab:'Overview',col:'#3b5bab',route:null,marks:['S','EM','ED'],tasks:[
+  T({b:'P',n:'Whole course',cam:'all',hl:[],do:'One lane, 9 sections. The robot enters at the start on the right; then come the door wall, the ramps, flat ground with the counter, and finally the stairs and landing.',
+   dims:[['Length','10.97 m (9 × 1.22 m)'],['Lane width','2.44 m'],['Side railing','0.81 m above floor'],['Highest point','door wall, 2.07 m']],note:'In every trial (Manipulation, Mobility, Loco-Manipulation) a cycle means: do the tasks in order, then return to the start in reverse order.'}),
+  T({b:'S',n:'Start',cam:'start',hl:[],do:'Every cycle starts and ends here. This end of the lane is open; if a tether is used, the tether handler stands at the entrance.',dims:[['Floor','platform 0.14 m above the lane base']],note:''}),
+  T({b:'K',n:'Door wall section',cam:'door',hl:[...G.keypad,...G.door,...G.bulbs,...G.lumber],do:'Keypad, door, lightbulb boards and two lengths of lumber laid in a V, all within the same 1.22 m section.',dims:[['Section','1.22 × 2.44 m, 2.07 m walls on both sides']],note:''}),
+  T({b:'R',n:'Ramps',cam:'B',hl:[...G.ramps,...G.buttons,...G.parts],do:'A 15° ramp field in 4 pieces. The button boards are mounted on the back of the entry partition.',dims:[['Area','2.44 × 2.44 m'],['Partitions','0.77 m high']],note:''}),
+  T({b:'Z',n:'Flat ground and counter',cam:'C',hl:[...G.wall,...G.counter],do:'A small wall obstacle, with the counter and cabinets on the opposite side.',dims:[['Counter top','0.89 m above floor']],note:''}),
+  T({b:'M',n:'Stairs and landing',cam:'D',hl:[...G.stairs,...G.crusher],do:'The stairs lead up to the landing; the can crusher is on the front face of the landing.',dims:[['Landing','1.02 m above floor']],note:''}),
+  T({b:'D1',n:'Demo: tote moving',cam:'tote',hl:G.tote,a:[5.72,3.3,1.25],do:'Move a tote or milk crate between locations, including into the lower cabinet (which the robot must open) and onto the top of the upper cabinet.',
+   dims:[['Lower cabinet','double doors, pulls at 0.50–0.71 m'],['Top of upper cabinet','1.95 m above floor'],['Counter top','0.89 m above floor']],note:'Demonstration task: not scored this year, may be attempted. It may be scored in future years.'}),
+  T({b:'D2',n:'Demo: drawers and cabinets',cam:'drawers',hl:G.drawers,a:[4.89,3.3,1.25],do:'Open the drawers and the cabinet doors under the counter.',
+   dims:[['Drawer pulls','0.47–0.51 m and 0.70–0.71 m above floor'],['Drawer unit width','0.92 m']],note:'Demonstration task: not scored this year.'}),
+  T({b:'D3',n:'Demo: object pick and place',cam:'objects',hl:[...G.counter,...G.drawers],a:[4.89,3.3,1.4],do:'Loose objects (green cylinders in the rules drawing) are on the counter; place them in the drawers.',
+   dims:[['Counter top','0.89 m above floor'],['Counter depth','0.63 m']],note:'The cylinders are not in the CAD model. Demonstration task: not scored this year.'}),
+  T({b:'D4',n:'Demo: hand drill',cam:'drill',hl:G.drill,a:[4.06,3.3,1.25],do:'Open the lower right-hand cabinet, pick up the hand drill, and touch the targets in the upper cabinet with the drill bit.',
+   dims:[['Drill cabinet','under the stairs-side end of the counter, pull at ~0.50 m'],['Targets','5, at 1.52–1.82 m above floor, on the back wall of the upper cabinet'],['Upper cabinet','1.35–1.95 m above floor, doors open in the model']],note:'Demonstration task: not scored this year. The targets sit higher than most task boards in the arena.'})]},
+ manip:{name:'Manipulation',tab:'Manipulation',col:'#1f6feb',route:'manip',hide:OBST,marks:['S','EM'],tasks:[
+  T({b:'1',n:'Keypad',cam:'keypad',hl:G.keypad,a:[9.77,5.05,1.45],do:'A 5-digit code appears on a screen; press the keys in the correct order. A key lights up once pressed far enough.',
+   dims:[['Layout','3 × 3 keys, 33 × 33 cm panel'],['Key height','0.93–1.20 m above floor'],['Location','on the door wall, right of the door, facing the start']],note:'The screen that shows the code is not in the model.'}),
+  T({b:'2',n:'Door',cam:'door',hl:G.door,a:[9.9,4.22,1.9],do:'Turn the lever handle, push the door open and hold it open while passing through. A spring in the hinges closes the door on its own.',
+   dims:[['Clear opening','~0.97 m'],['Handle height','~0.90 m'],['Door','0.91 × 2.13 m (3 × 7 ft)']],note:'The model shows the door in an open position.'}),
+  T({b:'3',n:'Lightbulb',cam:'bulbs',hl:G.bulbs,a:[9.45,3.55,1.5],do:'Tighten the 3D-printed bulbs already in their sockets; screw bulbs taken from the tray into empty sockets. Full points need both the upper and lower board.',
+   dims:[['Upper board','0.92–1.22 m above floor, 5 sockets'],['Lower board','0.11–0.39 m above floor, 5 sockets'],['Spare bulb tray','on the side railing, 0.75–0.86 m']],note:'The boards face the ramps: after the door the robot has to turn around to face them.'}),
+  T({b:'4',n:'Buttons',cam:'buttons',hl:G.buttons,a:[8.4,4.82,1.75],do:'The same buttons as the keypad, on a board; press all of them. Full points need both the upper and lower board.',
+   dims:[['Upper board','1.08–1.41 m above floor'],['Lower board','0.27–0.52 m above floor'],['Location','back of the ramp entry partition, facing the ramps']],note:''}),
+  T({b:'5',n:'Can crushing',cam:'crusher',hl:G.crusher,a:[2.6,3.85,1.5],do:'Grab the lever and pull it down to crush the can. Bonus: drop the crushed can in the bin, take a new can from the holder, place it and crush it.',
+   dims:[['Crusher','on the landing front face, 0.78–1.16 m above floor'],['Can holders','5, at ~0.97 m'],['Bin','on the floor next to the crusher (the milk crate in the model)']],note:'Obstacles are removed for this trial; the end point is in front of the stairs. Then back from 5 to 1.'})]},
+ mob:{name:'Mobility',tab:'Mobility',col:'#e8590c',route:'mob',marks:['S','A1','A2','B1','B2','C','ED'],tasks:[
+  T({b:'A',n:'Stepover',cam:'A',hl:G.lumber,a:[9.1,4.2,0.6],do:'Walk through the open door, turn right and step in the first region beyond the lumber; turn around and step in the second.',
+   dims:[['Obstacle','2 lengths of 4"×4" lumber, laid in a V'],['Height','11 cm'],['Section','1.22 × 2.44 m, 2.07 m walls on both sides']],note:'The door stays open during this trial.'}),
+  T({b:'B',n:'Ramps',cam:'B',hl:[...G.ramps,...G.parts],a:[7.3,4.2,0.75],do:'Cross the 15° hill and pinwheel layout in a Z pattern, step in the target regions and leave the area.',
+   dims:[['Area','2.44 × 2.44 m, 4 pieces'],['Peak height','19 cm'],['Partitions','one half blocked at entry, the other at exit, 0.77 m']],note:'These two partitions force the Z route.'}),
+  T({b:'C',n:'Flat ground',cam:'C',hl:G.wall,a:[4.89,5.12,1.15],do:'Walk the 2.44 m of flat ground past the small wall to the bottom of the stairs.',
+   dims:[['Small wall','61 cm long, 79 cm high'],['Wall to counter','~1.20 m']],note:''}),
+  T({b:'D',n:'Stairs',cam:'D',hl:G.stairs,a:[3.0,4.97,1.25],do:'Climb to the landing, turn left and walk to the end region. Then back from D to A.',
+   dims:[['Steps','5 risers × ~20 cm, ~26 cm deep'],['Width','0.93 m, handrails on both sides'],['Landing','1.02 m above floor']],note:'Open risers: a toe can slip under the next tread.'})]},
+ loco:{name:'Loco-Manipulation',tab:'Loco-Manip',col:'#c2255c',route:'loco',back:true,crate:true,marks:['S','A1','B1','B2','ED'],tasks:[
+  T({b:'1',n:'Keypad',cam:'keypad',hl:G.keypad,a:[9.77,5.05,1.45],do:'Enter the code. In this trial the obstacles and ramps are in place.',dims:[['Key height','0.93–1.20 m above floor']],note:''}),
+  T({b:'2',n:'Open the door, pass',cam:'door',hl:G.door,a:[9.9,4.22,1.9],do:'Turn the handle, push, and hold the door open while passing through.',dims:[['Clear opening','~0.97 m']],note:''}),
+  T({b:'3',n:'Turn right, step in region',cam:'A',hl:G.lumber,a:[8.85,5.02,0.6],do:'Step over the lumber and into the marked region.',dims:[['Lumber','11 cm']],note:''}),
+  T({b:'4',n:'Lightbulb',cam:'bulbs',hl:G.bulbs,a:[9.45,3.55,1.5],do:'Do the lightbulb task.',dims:[['Boards','0.11–0.39 m and 0.92–1.22 m above floor']],note:'The lower board sits right behind the V of lumber.'}),
+  T({b:'5',n:'Ramps and buttons',cam:'buttons',hl:[...G.ramps,...G.buttons],a:[8.4,4.82,1.75],do:'Cross the ramps and step in the region, then press the button boards.',dims:[['Button boards','0.27–0.52 m and 1.08–1.41 m above floor']],note:''}),
+  T({b:'6',n:'Can crushing',cam:'crusher',hl:G.crusher,a:[2.6,3.85,1.5],do:'Walk the flat ground and crush the can.',dims:[['Crusher','0.78–1.16 m above floor']],note:''}),
+  T({b:'7',n:'Pick up a crate',cam:'crate',hl:G.counter,a:[4.1,3.3,1.42],do:'Pick up one of the two crates on the counter. The rest of the cycle is done carrying it.',dims:[['Counter top','0.89 m above floor']],note:'The crates are not in the model; their position follows the rules drawing and is approximate.'}),
+  T({b:'8',n:'Stairs, landing',cam:'D',hl:G.stairs,a:[3.0,4.97,1.25],do:'Climb the stairs with the crate and step in the region on the landing.',dims:[['Steps','5 × ~20 cm'],['Landing','1.02 m']],note:''}),
+  T({b:'9',n:'Return with the crate',cam:'loop',hl:[],a:[11.55,4.21,0.7],do:'Go down the stairs, walk back through the whole course and put the crate down at the start. Staff return the crate to the counter.',dims:[],note:'The thin line is the return route.'})]}};
+const ORDER=['loco','manip','mob','genel'];
+
+const stage=document.getElementById('stage'),pinsEl=document.getElementById('pins'),statusEl=document.getElementById('status');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);
+renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const persp=new THREE.PerspectiveCamera(45,1,0.05,200);
+const ortho=new THREE.OrthographicCamera(-1,1,1,-1,0.1,200);
+let cam=persp;
+scene.add(new THREE.HemisphereLight(0xf4f7ff,0x9a8f80,1.55));
+const sun=new THREE.DirectionalLight(0xfff3e2,2.2);sun.position.set(10.2,9.5,-0.6);sun.target.position.set(6.7,0,-4.2);scene.add(sun,sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:6,bottom:-6,near:1,far:30});sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.025;sun.shadow.radius=3;
+const fill=new THREE.DirectionalLight(0xdfe8ff,0.55);fill.position.set(-6,5,-10);scene.add(fill);
+const controls=new OrbitControls(persp,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=0.09;controls.rotateSpeed=0.8;controls.zoomSpeed=0.9;controls.screenSpacePanning=true;controls.maxPolarAngle=Math.PI*0.495;
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function themeScene(){const d=dark();edgeMat.color.set(d?0xaab8d6:0x2b2f36);edgeMat.opacity=d?0.28:0.2;if(grid){grid.material.color.set(d?0x3a4a70:0x9aa6ba);grid.material.opacity=d?0.22:0.26}if(shadowPlane)shadowPlane.material.opacity=d?0.45:0.22;need()}
+let grid=null,shadowPlane=null;const accEdge=new THREE.LineBasicMaterial({transparent:true,opacity:0.95,depthWrite:false});
+const edgeMat=new THREE.LineBasicMaterial({transparent:true,depthWrite:false});
+
+let meshes=[],byGroup=new Map(),solid=[],state={sec:'loco',i:0,top:false},routeObjs={},markObjs={},crateObj=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let dirty=true;const need=()=>{dirty=true};
+
+function sel(spec){const [g,m]=spec.split(':');return (byGroup.get(g)||[]).filter(o=>!m||o.userData.mat===m)}
+function floorAt(x,y,list){const rc=new THREE.Raycaster(P(x,y,1.38),new THREE.Vector3(0,-1,0),0,2);const h=rc.intersectObjects(list,false)[0];return h?h.point.y:0.15}
+
+const onErr=e=>{statusEl.textContent='Could not load the model ('+(e&&e.message||e)+'). Please reload the page.';console.error(e)};
+fetch('arena.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{
+ const s=atob(j.glb),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);
+ new GLTFLoader().parse(u.buffer,'',onModel,onErr)}).catch(onErr);
+function onModel(g){
+ g.scene.traverse(o=>{if(!o.isMesh)return;
+  const [grp,mat]=o.name.split('__');o.userData.group=grp;o.userData.mat=mat.replace(/^_+/,'');
+  const m=o.material.clone();const hsl={};m.color.getHSL(hsl);m.color.setHSL(hsl.h,hsl.s*0.62,Math.min(0.9,hsl.l*0.86+0.1));m.color.convertSRGBToLinear();
+  if(o.userData.mat==='Material6')m.color.setRGB(0.91,0.895,0.87,THREE.SRGBColorSpace);m.roughness=0.85;m.metalness=0;o.castShadow=true;o.receiveShadow=true;
+  const smooth=o.material.name.endsWith('s');m.flatShading=!smooth;m.side=THREE.DoubleSide;o.material=m;
+  o.userData.base=m.color.clone();
+  o.geometry.computeVertexNormals();
+  if(!smooth){if(o.geometry.index&&o.geometry.index.count<30000){const e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,28),edgeMat);o.add(e);o.userData.edge=e}}
+  meshes.push(o);if(!byGroup.has(grp))byGroup.set(grp,[]);byGroup.get(grp).push(o)});
+ scene.add(g.scene);
+ shadowPlane=new THREE.Mesh(new THREE.PlaneGeometry(40,24),new THREE.ShadowMaterial({opacity:0.22}));shadowPlane.rotation.x=-Math.PI/2;shadowPlane.position.set(6.7,0.035,-4.2);shadowPlane.receiveShadow=true;scene.add(shadowPlane);
+ grid=new THREE.GridHelper(19.52,16);grid.material.transparent=true;grid.material.depthWrite=false;grid.position.set(6.7,0.03,-4.21);scene.add(grid);themeScene();
+ scene.updateMatrixWorld(true);
+ const obst=new Set(OBST.flatMap(s=>sel(s)));solid=meshes.filter(m=>!obst.has(m));
+ buildOverlays();statusEl.remove();go(state.sec,0,false);
+ if(!reduce&&!state.top){const o=camFor('loop');tw=null;persp.position.copy(o.p);controls.target.copy(o.t);controls.update();need();
+  setTimeout(()=>{if(!userMoved)fly(SEC[state.sec].tasks[state.i].cam,true,1.5)},700)}
+}
+
+function tube(pts,list,color,r,op){
+ const dense=[];for(let k=0;k<pts.length-1;k++){const [a,b]=[pts[k],pts[k+1]];const n=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.08));
+  for(let s=0;s<n;s++){const x=a[0]+(b[0]-a[0])*s/n,y=a[1]+(b[1]-a[1])*s/n;dense.push(new THREE.Vector3(x,floorAt(x,y,list)+0.035,-y))}}
+ const L=pts.at(-1);dense.push(new THREE.Vector3(L[0],floorAt(L[0],L[1],list)+0.035,-L[1]));
+ const curve=new THREE.CatmullRomCurve3(dense,false,'centripetal');
+ const grp=new THREE.Group();const mat=new THREE.MeshBasicMaterial({color,transparent:op<1,opacity:op,depthTest:true,toneMapped:false});
+ const segs=dense.length*2;grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve,segs,r,8,false),mat));
+ if(op>=1){const casing=new THREE.Mesh(new THREE.TubeGeometry(curve,segs,r*1.55,8,false),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,toneMapped:false}));grp.add(casing)}
+ const len=curve.getLength();const cone=new THREE.ConeGeometry(r*3,r*7,10);cone.rotateX(Math.PI/2);
+ for(let d=0.5;d<len-0.2;d+=0.9){const u=d/len,p=curve.getPointAt(u),t=curve.getTangentAt(u);const c=new THREE.Mesh(cone,mat);c.position.copy(p);c.lookAt(p.clone().add(t));grp.add(c)}
+ grp.visible=false;scene.add(grp);return grp}
+function ring(x,y,color,list){const z=floorAt(x,y,list);const m=new THREE.Group();
+ const rim=new THREE.Mesh(new THREE.RingGeometry(0.19,0.25,48),new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,toneMapped:false}));
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(0.19,48),new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,transparent:true,opacity:0.22,depthWrite:false,toneMapped:false}));
+ const out=new THREE.Mesh(new THREE.RingGeometry(0.25,0.275,48),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,toneMapped:false}));
+ for(const q of [rim,disc,out]){q.rotation.x=-Math.PI/2;m.add(q)}m.position.set(x,z+0.02,-y);m.visible=false;scene.add(m);return m}
+function buildOverlays(){
+ for(const k of ['manip','mob','loco'])routeObjs[k]=tube(ROUTE[k],k==='manip'?solid:meshes,SEC[k].col,0.028,1);
+ routeObjs.back=tube(ROUTE.back,meshes,SEC.loco.col,0.016,0.55);
+ for(const k of ORDER){markObjs[k]=SEC[k].marks.map(id=>{const [x,y]=MK[id];return {id,obj:ring(x,y,SEC[k].col,k==='manip'?solid:meshes),x,y}})}
+ crateObj=new THREE.Group();const bx=new THREE.EdgesGeometry(new THREE.BoxGeometry(0.33,0.28,0.4));
+ const bf=new THREE.BoxGeometry(0.33,0.28,0.4),fm=new THREE.MeshBasicMaterial({color:SEC.loco.col,transparent:true,opacity:0.18,depthWrite:false});
+ for(const x of [3.9,4.3]){const l=new THREE.LineSegments(bx,new THREE.LineBasicMaterial({color:SEC.loco.col}));l.position.copy(P(x,3.3,1.03+0.14));crateObj.add(l);const f=new THREE.Mesh(bf,fm);f.position.copy(l.position);crateObj.add(f)}
+ crateObj.visible=false;scene.add(crateObj);
+}
+const MKNAME={S:'Start',EM:'End (manipulation)',ED:'End (mobility)',A1:'A region 1',A2:'A region 2',B1:'B region',B2:'B region',C:'C: foot of stairs'};
+
+function size(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);persp.aspect=w/h;persp.updateProjectionMatrix();fitTop();need()}
+const ro=new ResizeObserver(size);ro.observe(stage);
+
+const PORT={all:{t:[7.0,4.2,0],p:[15.6,4.75,9.8]},loop:{t:[7.0,4.2,0],p:[15.6,4.75,9.8]}};
+function camFor(key){if(persp.aspect<0.8&&PORT[key])return {t:P(...PORT[key].t),p:P(...PORT[key].p)};const c=CAM[key];const t=P(...c.t);const d=P(...c.d).normalize();
+ const vf=THREE.MathUtils.degToRad(persp.fov),hf=2*Math.atan(Math.tan(vf/2)*persp.aspect);const f=Math.min(vf,hf);
+ const dist=c.r/Math.sin(f/2);return {t,p:t.clone().add(d.multiplyScalar(dist))}}
+let tw=null,userMoved=false;
+const sph0=new THREE.Spherical(),sph1=new THREE.Spherical(),sphT=new THREE.Spherical(),tmpT=new THREE.Vector3(),tmpO=new THREE.Vector3();
+function fly(key,anim,slow){const {t,p}=camFor(key);
+ if(state.top){controls.target.copy(t);need();return}
+ if(!anim||reduce){tw=null;persp.position.copy(p);controls.target.copy(t);controls.update();need();return}
+ const q0=controls.target.clone(),p0=persp.position.clone();
+ sph0.setFromVector3(p0.clone().sub(q0));sph1.setFromVector3(p.clone().sub(t));
+ let dth=sph1.theta-sph0.theta;dth=Math.atan2(Math.sin(dth),Math.cos(dth));
+ const D=q0.distanceTo(t),lift=Math.min(1.1,D/5),dur=Math.min(2200,Math.max(650,620+D*140+Math.abs(dth)*160))*(slow||1);
+ tw={t0:performance.now(),dur,q0,t,r0:sph0.radius,r1:sph1.radius,ph0:sph0.phi,ph1:sph1.phi,th0:sph0.theta,dth,lift}}
+function fitTop(){const w=stage.clientWidth,h=stage.clientHeight,asp=w/h;const port=asp<1;
+ const L=12.4,W=2.9;const span=port?Math.max(L/2,W/2/asp):Math.max(W/2,L/2/asp);const hh=(port?Math.max(L/2,W/2/asp):Math.max(W/2,L/2/asp))*1.04;
+ ortho.top=hh;ortho.bottom=-hh;ortho.left=-hh*asp;ortho.right=hh*asp;ortho.position.set(6.7,30,-4.21);
+ ortho.up.set(port?-1:0,0,port?0:1);ortho.lookAt(6.7,0,-4.21);ortho.zoom=1;ortho.updateProjectionMatrix()}
+
+function setTop(on){state.top=on;document.getElementById('b3d').setAttribute('aria-pressed',!on);document.getElementById('btop').setAttribute('aria-pressed',on);
+ cam=on?ortho:persp;controls.object=cam;controls.enableRotate=!on;
+ if(on){fitTop();controls.target.set(6.7,0,-4.21);}else{const t=SEC[state.sec].tasks[state.i];fly(t.cam,false)}
+ controls.update();need()}
+document.getElementById('b3d').onclick=()=>setTop(false);document.getElementById('btop').onclick=()=>setTop(true);
+
+const tabs=document.getElementById('tabs'),chips=document.getElementById('chips'),card=document.getElementById('card');
+tabs.innerHTML=ORDER.map(k=>`<button role="tab" id="tab-${k}" aria-selected="false" style="--c:${SEC[k].col}">${SEC[k].tab}</button>`).join('');
+ORDER.forEach(k=>document.getElementById('tab-'+k).onclick=()=>go(k,0,true));
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+function step(d){const n=SEC[state.sec].tasks.length;go(state.sec,(state.i+d+n)%n,true)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function go(sec,i,anim){state.sec=sec;state.i=i;const S=SEC[sec],t=S.tasks[i];
+ document.documentElement.style.setProperty('--acc',S.col);
+ ORDER.forEach(k=>document.getElementById('tab-'+k).setAttribute('aria-selected',k===sec));
+ document.getElementById('count').textContent=`${i+1} / ${S.tasks.length}`;document.getElementById('secname').textContent=S.name==='Overview'?'Overview':S.name+' trial';
+ document.getElementById('prog').innerHTML=S.tasks.map((_,j)=>`<i class="${j<i?'d':j===i?'c':''}"></i>`).join('');
+ document.getElementById('lg-route').style.display=S.route?'':'none';document.getElementById('lg-target').style.display=sec==='genel'?'none':'';
+ chips.innerHTML=S.tasks.map((x,j)=>`<button role="listitem" data-j="${j}" aria-current="${j===i}"><b>${esc(x.b)}</b>${esc(x.n)}</button>`).join('');
+ chips.querySelectorAll('button').forEach(b=>b.onclick=()=>go(sec,+b.dataset.j,true));
+ chips.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'center',behavior:reduce?'auto':'smooth'});
+ card.innerHTML=`<h2><b>${esc(t.b)}</b>${esc(t.n)}</h2><p class="do">${esc(t.do)}</p>`+
+  (t.dims.length?`<h3>CAD dimensions</h3><dl>${t.dims.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'')+
+  (t.note?`<p class="note"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>${esc(t.note)}</span></p>`:'');
+ if(!meshes.length)return;
+ const hide=new Set((S.hide||[]).flatMap(s=>sel(s)));
+ const secSet=new Set(S.tasks.flatMap(x=>x.hl).flatMap(s=>sel(s))),on=new Set(t.hl.flatMap(s=>sel(s)));
+ const acc=new THREE.Color(S.col),soft=acc.clone().lerp(new THREE.Color(0xffffff),0.5);accEdge.color.set(S.col).offsetHSL(0,0,-0.18);
+ for(const m of meshes){m.visible=!hide.has(m);const c=m.material,e=m.userData.edge;
+  if(on.has(m)){c.color.copy(acc);c.emissive.copy(acc).multiplyScalar(0.22);if(e)e.material=accEdge}
+  else if(secSet.has(m)&&sec!=='genel'){c.color.copy(m.userData.base).lerp(soft,0.4);c.emissive.setRGB(0,0,0);if(e)e.material=edgeMat}
+  else{c.color.copy(m.userData.base);c.emissive.setRGB(0,0,0);if(e)e.material=edgeMat}}
+ for(const k of ['manip','mob','loco'])routeObjs[k].visible=S.route===k;routeObjs.back.visible=!!S.back;crateObj.visible=!!S.crate;
+ for(const k of ORDER)for(const m of markObjs[k])m.obj.visible=k===sec;
+ buildPins();fly(t.cam,anim);schedOcc();need()}
+
+let pinList=[];
+function buildPins(){const S=SEC[state.sec];pinsEl.innerHTML='';pinList=[];
+ S.tasks.forEach((x,j)=>{if(!x.a)return;const e=document.createElement('button');e.className='pin'+(j===state.i?' on':'');e.innerHTML=`<b>${esc(x.b)}</b><span>${esc(x.n)}</span>`;e.setAttribute('aria-label',x.n);
+  e.onclick=()=>go(state.sec,j,true);pinsEl.appendChild(e);pinList.push({e,v:P(...x.a),always:j===state.i})});
+ for(const m of markObjs[state.sec]){if(['A1','A2','B1','B2'].includes(m.id)&&state.sec!=='genel'&&state.sec!=='mob')continue;
+  const e=document.createElement('span');e.className='pin tag';e.textContent=MKNAME[m.id];pinsEl.appendChild(e);pinList.push({e,v:m.obj.position.clone().add(new THREE.Vector3(0,0.28,0))})}}
+const v3=new THREE.Vector3();
+function placePins(){const w=stage.clientWidth,h=stage.clientHeight;
+ for(const p of pinList){v3.copy(p.v).project(cam);const vis=v3.z<1&&v3.z>-1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;
+  p.e.style.display=vis&&!p.hidden?'':'none';if(vis){p.e.style.left=((v3.x+1)/2*w)+'px';p.e.style.top=((1-v3.y)/2*h)+'px'}}}
+controls.addEventListener('change',()=>{need();schedOcc()});
+controls.addEventListener('start',()=>{userMoved=true;if(tw){tw=null;controls.update()}});
+const orc=new THREE.Raycaster();let occT=null;
+function schedOcc(){clearTimeout(occT);occT=setTimeout(occlude,140)}
+function occlude(){const vis=meshes.filter(m=>m.visible);
+ for(const p of pinList){if(p.always||cam===ortho){p.hidden=false;continue}
+  const dir=p.v.clone().sub(persp.position);const dist=dir.length();orc.set(persp.position,dir.normalize());orc.far=Math.max(0.01,dist-0.12);
+  p.hidden=orc.intersectObjects(vis,false).length>0}
+ need()}
+new MutationObserver(()=>themeScene()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeScene);themeScene();
+const ease=u=>u<0.5?16*u**5:1-(-2*u+2)**5/2;
+function loop(now){requestAnimationFrame(loop);
+ if(tw){const u=Math.min(1,(now-tw.t0)/tw.dur),e=ease(u),b=Math.sin(Math.PI*e);
+  tmpT.lerpVectors(tw.q0,tw.t,e);
+  const r=THREE.MathUtils.lerp(tw.r0,tw.r1,e)*(1+tw.lift*0.9*b);
+  const ph=Math.max(0.12,THREE.MathUtils.lerp(tw.ph0,tw.ph1,e)-tw.lift*0.35*b);
+  sphT.set(r,ph,tw.th0+tw.dth*e);tmpO.setFromSpherical(sphT);
+  controls.target.copy(tmpT);persp.position.copy(tmpT).add(tmpO);persp.lookAt(tmpT);
+  if(u>=1){tw=null;controls.update();schedOcc()}dirty=true}
+ else if(!state.top&&controls.enableDamping){controls.update()}
+ if(!dirty)return;dirty=false;renderer.render(scene,cam);placePins()}
+size();requestAnimationFrame(loop);
+renderer.domElement.addEventListener('pointerdown',()=>{document.getElementById('hint').style.display='none'},{once:true});
+</script>
+</body>
+</html>
