@@ -17,7 +17,7 @@ Live: https://humanoids2026.polydesign3d.com
 Geometry comes from `CAD-Files/LocoManipulationTestbed.dae` in the
 [official competition repository](https://github.com/peterso/ieee-humanoids-2026-loco-manipulation-challenge)
 (SketchUp export, 22 October 2026). The organisers note it is not the final version: tasks stay the same, dimensions and layout may change.
-The model was simplified to about 350k triangles, compressed with meshopt and stored as a base64-encoded GLB in `arena.json`.
+The model was simplified to about 510k triangles including the G1, compressed with meshopt and stored as a base64-encoded GLB in `arena.json`.
 
 Target regions, start/end circles, crates and routes are not part of the CAD model; they are placed approximately from the drawings in the rules document.
 
