@@ -350,7 +350,7 @@ function sel(spec){const [g,m]=spec.split(':');return (byGroup.get(g)||[]).filte
 function floorAt(x,y,list){const rc=new THREE.Raycaster(P(x,y,1.38),new THREE.Vector3(0,-1,0),0,2);const h=rc.intersectObjects(list,false)[0];return h?h.point.y:0.15}
 
 const onErr=e=>{statusEl.firstElementChild.textContent='Could not load the model ('+(e&&e.message||e)+'). Please reload the page.';console.error(e)};
-async function loadModel(){const r=await fetch('arena.json');if(!r.ok)throw new Error('HTTP '+r.status);
+async function loadModel(){const r=await fetch('arena.json?v=2'); // bump v when the model changesif(!r.ok)throw new Error('HTTP '+r.status);
  if(!r.body)return r.json();
  const rd=r.body.getReader(),chunks=[];let n=0;
  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);n+=value.length;$('bar').style.setProperty('--p',Math.min(100,n/MODEL_BYTES*100)+'%')}

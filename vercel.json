@@ -1,6 +1,6 @@
 {
   "cleanUrls": true,
   "headers": [
-    { "source": "/arena.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+    { "source": "/arena.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
   ]
 }
