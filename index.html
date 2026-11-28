@@ -33,9 +33,10 @@ svg{display:block}
 .bar h1{font-size:17px;white-space:nowrap}
 .bar p{margin:0;color:#b8c4e0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .sp{flex:1}
-.bar button{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid #ffffff38;background:#ffffff14;color:#fff;font-weight:600;font-size:14px;white-space:nowrap}
+.bar button,.bar .gh{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid #ffffff38;background:#ffffff14;color:#fff;font-weight:600;font-size:14px;white-space:nowrap}
 .bar button[aria-pressed=true]{background:#fff;color:var(--band)}
 .bar button svg{width:14px;height:14px;fill:currentColor}
+.bar .gh{text-decoration:none}.bar .gh:hover{background:#ffffff26}.bar .gh svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .stage{grid-area:stage;position:relative;overflow:hidden;min-height:0;
  background:radial-gradient(120% 90% at 50% 18%,light-dark(#ffffff,#1a2542) 0%,light-dark(#e6eaf1,#0c1324) 62%,light-dark(#d7dde8,#080d1a) 100%)}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -122,7 +123,7 @@ svg{display:block}
 .sheet a{color:var(--acc-ink)}
 .cols{display:grid;gap:0 28px}
 @media(min-width:640px){.cols{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.bar p,.bar button .t{display:none}.bar button{padding:0 10px}}
+@media(max-width:520px){.bar p,.bar button .t,.bar .gh svg{display:none}.bar button,.bar .gh{padding:0 10px}.bar{gap:8px}}
 @media(min-width:900px){
  .app{grid-template:"bar bar" 52px "stage tabs" auto "stage panel" minmax(0,1fr) / minmax(0,1fr) 430px}
  .tabs{grid-area:tabs;margin:14px 18px 0;background:var(--soft);box-shadow:none;border:1px solid var(--line)}
@@ -154,6 +155,7 @@ svg{display:block}
   <span class="sp"></span>
   <button id="play" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="playico" d="M3 1.5v11l9-5.5z"/></svg><span id="playtxt">Play<span class="t"> route</span></span></button>
   <button id="openrules">Rules</button>
+  <a class="gh" href="https://github.com/batuhanozer/humanoids2026-arena-map" target="_blank" rel="noopener" title="Source code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 1.8 8l3.7 4M10.5 4l3.7 4-3.7 4"/></svg>GitHub</a>
  </header>
  <section class="stage" id="stage" aria-label="3D view of the arena">
   <div class="status" id="status"><span>Loading the arena model…</span><i id="bar"></i></div>
